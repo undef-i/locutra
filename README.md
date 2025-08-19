@@ -12,8 +12,8 @@ Requirements:
 npm run build
 npm run dev
 ```
+> The current WASM implementation unnecessarily bundles Brotli-compressed data with decompression logic. This adds complexity without tangible benefits, as compression should be handled at the server level. This flawed approach will be removed in future versions.
 
 ## License
 
-[GNU AGPL v3.0](LICENSE) © 2025 Noxylva
-
+[GNU AGPL v3.0](LICENSE)
