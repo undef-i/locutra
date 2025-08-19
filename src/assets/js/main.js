@@ -358,14 +358,13 @@ async function initApp() {
   try {
     window.showLoading(true);
   
-    if (!window.wasmHelpers || !window.wasmHelpers.get_geo_data) {
-      throw new Error('WASM helpers not initialized');
+    if (!window.geoData) {
+      throw new Error('Geo data not loaded');
     }
 
     window.gameState = new GameState();
     
-    const geoDataStr = window.wasmHelpers.get_geo_data();
-    const geoData = JSON.parse(geoDataStr);
+    const geoData = window.geoData;
     
     console.log('Registering map with data:', {
       featureCount: geoData.features?.length,
@@ -693,20 +692,10 @@ window.addEventListener('resize', () => {
   }, 100);
 });
 
-async function initWasm() {
-  try {
-
-    await initApp();
-  } catch (error) {
-    console.error('Failed to initialize WASM:', error);
-    elements.loading.textContent = 'Failed to load WASM. Please refresh and try again.';
-  }
-}
-
-window.initWasm = initWasm;
+window.initApp = initApp;
 
 export {
-  initWasm,
+  initApp,
   checkAnswer,
   restartGame
 };

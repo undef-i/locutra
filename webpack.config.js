@@ -58,22 +58,22 @@ module.exports = {
         useShortDoctype: true,
         minifyCSS: true,
         minifyJS: true
-      },
-      wasmHash: webpack.hash
+      }
     }),
     new webpack.ProvidePlugin({
       echarts: 'echarts'
     }),
+
+    new MiniCssExtractPlugin({
+      filename: '[name].[contenthash].css'
+    }),
     new CopyPlugin({
       patterns: [
         { 
-          from: "pkg/locutra_bg.wasm", 
-          to: "." 
+          from: "src/data/GeoCN.json", 
+          to: "GeoCN.json"
         }
       ],
-    }),
-    new MiniCssExtractPlugin({
-      filename: '[name].[contenthash].css'
     })
   ],
   optimization: {

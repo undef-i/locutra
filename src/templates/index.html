@@ -121,109 +121,24 @@
     </script>
 
     <script>
-        async function loadWasm() {
+        async function loadData() {
             try {
                 const loadingText = document.querySelector('.loading-text');
                 loadingText.textContent = 'Loading data...';
 
-                let wasmBuffer;
-                const dbName = 'LocutraDB';
-                const storeName = 'wasm';
-                const wasmKey = 'locutra-wasm-<%= htmlWebpackPlugin.options.wasmHash %>';
-
-                try {
-                    const db = await new Promise((resolve, reject) => {
-                        const request = indexedDB.open(dbName, 1);
-                        request.onerror = () => reject(request.error);
-                        request.onsuccess = () => resolve(request.result);
-                        request.onupgradeneeded = (e) => {
-                            const db = e.target.result;
-                            if (!db.objectStoreNames.contains(storeName)) {
-                                db.createObjectStore(storeName);
-                            }
-                        };
-                    });
-
-                    const transaction = db.transaction(storeName, 'readwrite');
-                    const store = transaction.objectStore(storeName);
-
-                    const keys = await new Promise(resolve => {
-                        const request = store.getAllKeys();
-                        request.onsuccess = () => resolve(request.result);
-                    });
-                    
-                    for (const key of keys) {
-                        if (key.startsWith('locutra-wasm-') && key !== wasmKey) {
-                            store.delete(key);
-                        }
-                    }
-
-                    const cachedWasm = await new Promise(resolve => {
-                        const request = store.get(wasmKey);
-                        request.onsuccess = () => resolve(request.result);
-                    });
-
-                    if (cachedWasm) {
-                        wasmBuffer = cachedWasm;
-                    }
-                } catch (e) {
-                    console.warn('Failed to load WASM from IndexedDB:', e);
-                }
-
-                if (!wasmBuffer) {
-                    const wasmResponse = await fetch('locutra_bg.wasm');
-                    wasmBuffer = await wasmResponse.arrayBuffer();
-                    
-                    try {
-                        const db = await new Promise((resolve, reject) => {
-                            const request = indexedDB.open(dbName, 1);
-                            request.onerror = () => reject(request.error);
-                            request.onsuccess = () => resolve(request.result);
-                        });
-
-                        const transaction = db.transaction(storeName, 'readwrite');
-                        const store = transaction.objectStore(storeName);
-                        store.put(wasmBuffer, wasmKey);
-                    } catch (e) {
-                        console.warn('Failed to cache WASM in IndexedDB:', e);
-                    }
-                }
+                const response = await fetch('GeoCN.json');
+                const geoData = await response.json();
                 
-                const wasmModule = await WebAssembly.instantiate(wasmBuffer, {
-                    wbg: {
-                        __wbindgen_init_externref_table: function() {
-                            const table = this.__wbindgen_export_0;
-                            const offset = table.grow(4);
-                            table.set(0, undefined);
-                            table.set(offset + 0, undefined);
-                            table.set(offset + 1, null);
-                            table.set(offset + 2, true);
-                            table.set(offset + 3, false);
-                        }
-                    }
-                });
-
-                const wasm = wasmModule.instance.exports;
-                window.wasmHelpers = {
-                    get_geo_data: () => {
-                        const ret = wasm.get_geo_data();
-                        const ptr = ret[0];
-                        const len = ret[1];
-                        const memory = new Uint8Array(wasm.memory.buffer);
-                        const text = new TextDecoder().decode(memory.subarray(ptr, ptr + len));
-                        wasm.__wbindgen_free(ptr, len, 1);
-                        return text;
-                    }
-                };
-                window.initWasm().catch(console.error);
+                window.geoData = geoData;
+                window.initApp().catch(console.error);
             } catch (error) {
-                console.error('Failed to load WASM:', error);
+                console.error('Failed to load data:', error);
                 document.getElementById('loading').textContent = 
                     'Failed to load. Please refresh the page.';
             }
         }
 
-        window.addEventListener('load', loadWasm);
+        window.addEventListener('load', loadData);
     </script>
 </body>
 </html>

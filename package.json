@@ -2,13 +2,8 @@
   "scripts": {
     "dev": "webpack serve --mode development",
     "start": "webpack serve --mode production",
-    "build": "npm run build:wasm && npm run build:web",
-    "build:web": "webpack --mode production",
-    "build:wasm": "cd src/wasm && wasm-pack build --target web --out-dir ../../pkg",
-    "clean": "rm -rf public pkg",
-    "clean:web": "rm -rf public",
-    "clean:wasm": "rm -rf pkg",
-    "postinstall": "if [ \"$SKIP_RUST\" != \"true\" ]; then (command -v rustc >/dev/null 2>&1 || (curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y) && . $HOME/.cargo/env && command -v wasm-pack >/dev/null 2>&1 || cargo install wasm-pack); fi"
+    "build": "webpack --mode production",
+    "clean": "rm -rf public"
   },
   "dependencies": {
     "echarts": "^5.6.0"
